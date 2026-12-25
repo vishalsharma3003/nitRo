@@ -20,10 +20,47 @@
   unlist(lines, use.names = FALSE)
 }
 
-.rule_fires <- function(rule, code) {
-  grepl(rule$pattern, code, perl = TRUE) &&
-    (is.na(rule$context) || grepl(rule$context, code, perl = TRUE)) &&
-    (is.na(rule$exclude) || !grepl(rule$exclude, code, perl = TRUE))
+#' Line numbers that lie inside the body of a loop
+#'
+#' Uses R's parser, so it is exact: a line counts as "in a loop" when it is
+#' part of a `for`, `while` or `repeat` expression.
+#'
+#' @param lines Character vector of code.
+#' @return Integer vector of line numbers.
+#' @noRd
+.loop_lines <- function(lines) {
+  exprs <- tryCatch(parse(text = lines, keep.source = TRUE), error = function(e) NULL)
+  if (is.null(exprs)) {
+    return(integer(0))
+  }
+  pd <- utils::getParseData(exprs)
+  if (is.null(pd) || nrow(pd) == 0L) {
+    return(integer(0))
+  }
+  loops <- pd[pd$token %in% c("FOR", "WHILE", "REPEAT"), , drop = FALSE]
+  if (nrow(loops) == 0L) {
+    return(integer(0))
+  }
+  parents <- pd[match(loops$parent, pd$id), , drop = FALSE]
+  sort(unique(unlist(Map(seq, parents$line1, parents$line2))))
+}
+
+#' Lines on which a rule fires, or NULL if it does not fire
+#'
+#' @return `NULL` if the rule does not fire, otherwise an integer vector of
+#'   the line numbers it matched (possibly empty for a match that spans
+#'   several lines).
+#' @noRd
+.rule_hits <- function(rule, lines, code, loop_lines) {
+  if (!grepl(rule$pattern, code, perl = TRUE)) return(NULL)
+  if (!is.na(rule$context) && !grepl(rule$context, code, perl = TRUE)) return(NULL)
+  if (!is.na(rule$exclude) && grepl(rule$exclude, code, perl = TRUE)) return(NULL)
+  hits <- which(grepl(rule$pattern, lines, perl = TRUE))
+  if (isTRUE(rule$in_loop)) {
+    hits <- intersect(hits, loop_lines)
+    if (length(hits) == 0L) return(NULL)
+  }
+  hits
 }
 
 #' Match code against the rule registry
@@ -34,17 +71,17 @@
 #'   severity and then by rule id.
 #' @noRd
 .analyse <- function(lines, categories = NULL, severities = NULL) {
-  code  <- paste(lines, collapse = "\n")
-  rules <- .get_rules(category = categories, severity = severities)
-  rules <- rules[vapply(rules, .rule_fires, logical(1), code = code)]
+  code       <- paste(lines, collapse = "\n")
+  loop_lines <- .loop_lines(lines)
+  rules      <- .get_rules(category = categories, severity = severities)
+  hits       <- lapply(rules, .rule_hits, lines = lines, code = code,
+                       loop_lines = loop_lines)
+  fired      <- !vapply(hits, is.null, logical(1))
+  rules      <- rules[fired]
+  hits       <- hits[fired]
 
   if (length(rules) == 0L) {
     return(.empty_findings())
-  }
-
-  line_of <- function(rule) {
-    hits <- which(grepl(rule$pattern, lines, perl = TRUE))
-    if (length(hits) == 0L) NA_character_ else paste(hits, collapse = ", ")
   }
 
   out <- data.frame(
@@ -52,7 +89,9 @@
     category  = vapply(rules, `[[`, character(1), "category"),
     severity  = vapply(rules, `[[`, character(1), "severity"),
     auto_fix  = vapply(rules, `[[`, logical(1), "auto_fix"),
-    line      = vapply(rules, line_of, character(1)),
+    line      = vapply(hits, function(h) {
+      if (length(h) == 0L) NA_character_ else paste(h, collapse = ", ")
+    }, character(1)),
     message   = vapply(rules, `[[`, character(1), "message"),
     detail    = vapply(rules, `[[`, character(1), "detail"),
     reference = vapply(rules, `[[`, character(1), "reference"),
