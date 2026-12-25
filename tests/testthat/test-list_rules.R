@@ -16,3 +16,11 @@ test_that("list_rules() rejects unknown filter values", {
   expect_error(list_rules(category = "speed"), "Unknown category")
   expect_error(list_rules(severity = 1), "character vector")
 })
+
+test_that("list_rules(details = TRUE) adds explanations and examples", {
+  rules <- list_rules(details = TRUE)
+  expect_true(all(c("in_loop", "detail", "example_bad", "example_good") %in% names(rules)))
+  expect_identical(rules$example_bad[rules$id == "LOOP006"], "totals <- apply(m, 1, sum)")
+  expect_true(rules$in_loop[rules$id == "ALLOC001"])
+  expect_error(list_rules(details = NA), "TRUE or FALSE")
+})

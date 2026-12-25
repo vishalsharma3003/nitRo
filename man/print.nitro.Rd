@@ -7,7 +7,8 @@
 \method{print}{nitro}(x, verbose = FALSE, ...)
 }
 \arguments{
-\item{x}{An object returned by \code{\link[=nitro]{nitro()}} or \code{\link[=nitro_file]{nitro_file()}}.}
+\item{x}{An object returned by \code{\link[=nitro]{nitro()}}, \code{\link[=nitro_text]{nitro_text()}}, \code{\link[=nitro_file]{nitro_file()}}
+or \code{\link[=nitro_function]{nitro_function()}}.}
 
 \item{verbose}{Logical. If \code{TRUE}, also print the explanation and a
 reference for each finding. Default \code{FALSE}.}

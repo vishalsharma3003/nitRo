@@ -1,128 +1,95 @@
-# One positive and one negative example for every rule. `hit` must trigger
-# the rule and `miss` must not. For auto-fix rules, `fixed` is the expected
-# rewrite of `hit`.
-cases <- list(
-  BASE001  = list(hit = "for (i in 1:length(x)) y[i] <- x[i]",
-                  miss = "for (i in seq_along(x)) y[i] <- x[i]",
-                  fixed = "for (i in seq_along(x)) y[i] <- x[i]"),
-  BASE002  = list(hit = "for (i in 1:nrow(df)) df[i, ]",
-                  miss = "for (i in seq_len(nrow(df))) df[i, ]",
-                  fixed = "for (i in seq_len(nrow(df))) df[i, ]"),
-  BASE003  = list(hit = "for (j in 1:ncol(m[, -1])) m[, j]",
-                  miss = "for (j in seq_len(ncol(m))) m[, j]",
-                  fixed = "for (j in seq_len(ncol(m[, -1]))) m[, j]"),
-  BASE004  = list(hit = "if (x == NA) x <- 0", miss = "if (is.na(x)) x <- 0"),
-  BASE005  = list(hit = "if (x != NULL) f(x)", miss = "if (!is.null(x)) f(x)"),
-  BASE006  = list(hit = "if (class(x) == \"lm\") f(x)",
-                  miss = "if (inherits(x, \"lm\")) f(x)"),
-  BASE007  = list(hit = "mean(x, na.rm = T)",
-                  miss = "y <- c(\"T\", \"F\"); mean(x, na.rm = TRUE); df$T"),
-  BASE008  = list(hit = "if (ok == TRUE) go()", miss = "if (isTRUE(ok)) go()"),
-  ALLOC001 = list(hit = "for (i in 1:3) out <- c(out, i)",
-                  miss = "out <- c(out, 1)"),
-  ALLOC002 = list(hit = "for (f in files) df <- rbind(df, read(f))",
-                  miss = "df <- rbind(a, b)"),
-  ALLOC003 = list(hit = "while (k < 3) m <- cbind(m, k)",
-                  miss = "m <- cbind(a, b)"),
-  ALLOC004 = list(hit = "for (i in 1:3) l <- append(l, i)",
-                  miss = "l <- append(a, b)"),
-  ALLOC005 = list(hit = "for (w in words) s <- paste0(s, w)",
-                  miss = "s <- paste(words, collapse = \"\")"),
-  LOOP001  = list(hit = "for (i in x) print(i)", miss = "y <- x * 2"),
-  LOOP002  = list(hit = "sapply(l, mean)", miss = "vapply(l, mean, numeric(1))"),
-  LOOP003  = list(hit = "unlist(lapply(l, mean))", miss = "lapply(l, mean)"),
-  LOOP004  = list(hit = "sapply(l, length)", miss = "lengths(l)"),
-  LOOP005  = list(hit = "mapply(f, a, b)", miss = "Map(f, a, b)"),
-  LOOP006  = list(hit = "apply(m, 1, sum)", miss = "apply(m, 1, max)",
-                  fixed = "rowSums(m)"),
-  LOOP007  = list(hit = "apply(m, 2L, sum)", miss = "apply(m, 2, sum, na.rm = TRUE)",
-                  fixed = "colSums(m)"),
-  LOOP008  = list(hit = "apply(m, 1, mean)", miss = "rowMeans(m)",
-                  fixed = "rowMeans(m)"),
-  LOOP009  = list(hit = "apply(m, 2, mean)", miss = "colMeans(m)",
-                  fixed = "colMeans(m)"),
-  DPLYR001 = list(hit = "df %>% group_by(g) %>% do(fit = lm(y ~ x, .))",
-                  miss = "do.call(rbind, l)"),
-  DPLYR002 = list(hit = "df %>% group_by(g) %>% mutate(z = x - mean(x))",
-                  miss = "df %>% group_by(g) %>% summarise(m = mean(x), .groups = \"drop\")"),
-  DPLYR003 = list(hit = "df %>% rowwise() %>% mutate(t = sum(c(a, b)))",
-                  miss = "df %>% mutate(t = a + b)"),
-  DPLYR004 = list(hit = "left_join(a, b)", miss = "left_join(a, b, by = \"id\")"),
-  DPLYR005 = list(hit = "mutate_if(df, is.numeric, round)",
-                  miss = "mutate(df, across(where(is.numeric), round))"),
-  DPLYR006 = list(hit = "mutate_at(df, vars(a, b), log)", miss = "across(c(a, b), log)"),
-  DT001    = list(hit = "d <- read.csv(\"a.csv\")", miss = "d <- fread(\"a.csv\")"),
-  DT002    = list(hit = "write.csv(d, \"a.csv\")", miss = "fwrite(d, \"a.csv\")"),
-  DT003    = list(hit = "merge(a, b, by = \"id\")", miss = "setkey(a, id)"),
-  DT004    = list(hit = "df[order(df$a), ]", miss = "setorder(dt, a)"),
-  IO001    = list(hit = "readr::read_csv(\"a.csv\")", miss = "arrow::read_parquet(\"a.parquet\")"),
-  IO002    = list(hit = "write.table(d, \"a.txt\")", miss = "arrow::write_parquet(d, \"a.parquet\")"),
-  IO003    = list(hit = "saveRDS(fit, \"fit.rds\")", miss = "qs2::qs_save(fit, \"fit.qs2\")"),
-  IO004    = list(hit = "for (s in sheets) d <- readxl::read_excel(p, s)",
-                  miss = "d <- readxl::read_excel(p)"),
-  IO005    = list(hit = "jsonlite::fromJSON(\"a.json\")", miss = "jsonlite::toJSON(x)"),
-  IO006    = list(hit = "load(\"data.RData\")", miss = "download.file(u, p)"),
-  STR001   = list(hit = "gsub(\"a\", \"b\", x)", miss = "gsub(\"a.\", \"b\", x)",
-                  fixed = "gsub(\"a\", \"b\", x, fixed = TRUE)"),
-  STR002   = list(hit = "strsplit(x, \"_\")", miss = "strsplit(x, \"_\", fixed = TRUE)",
-                  fixed = "strsplit(x, \"_\", fixed = TRUE)"),
-  STR003   = list(hit = "paste(\"a\", x, sep = \"\")", miss = "paste(\"a\", x, sep = \"-\")",
-                  fixed = "paste0(\"a\", x)"),
-  MATH001  = list(hit = "d <- sqrt(v^2)", miss = "d <- sqrt(v^2 + w^2)",
-                  fixed = "d <- abs(v)"),
-  MATH002  = list(hit = "i <- which(ids == target)[1]", miss = "i <- which(ids == target)",
-                  fixed = "i <- match(target, ids)"),
-  MATH003  = list(hit = "any(x == 3)", miss = "3 %in% x"),
-  MATH004  = list(hit = "n <- length(which(x > 0))", miss = "n <- length(x)",
-                  fixed = "n <- sum(x > 0, na.rm = TRUE)"),
-  MATH005  = list(hit = "for (v in x) total <- total + v", miss = "total <- total + 1"),
-  MATH006  = list(hit = "for (v in x) p <- p * v", miss = "p <- p * 2"),
-  PAR001   = list(hit = "lapply(files, read)", miss = "future_lapply(files, read)"),
-  PAR002   = list(hit = "for (f in files) read(f)", miss = "read(files)"),
-  PAR003   = list(hit = "purrr::map_dbl(l, mean)", miss = "furrr::future_map(l, mean)")
+# Expected rewrite of the `bad` example for every rule with an automatic fix.
+expected_fixes <- c(
+  BASE001 = "for (i in seq_along(x)) y[i] <- x[i]",
+  BASE002 = "for (i in seq_len(nrow(df))) print(df[i, ])",
+  BASE003 = "for (j in seq_len(ncol(m))) print(m[, j])",
+  LOOP006 = "totals <- rowSums(m)",
+  LOOP007 = "totals <- colSums(m)",
+  LOOP008 = "avg <- rowMeans(m)",
+  LOOP009 = "avg <- colMeans(m)",
+  STR001  = "clean <- gsub(\"-\", \" \", x, fixed = TRUE)",
+  STR002  = "parts <- strsplit(x, \"_\", fixed = TRUE)",
+  STR003  = "id <- paste0(\"ID\", n)",
+  MATH001 = "d <- abs(v)",
+  MATH002 = "i <- match(target, ids)",
+  MATH004 = "n <- sum(x > 0, na.rm = TRUE)"
 )
+
+rule_ids <- vapply(.nitro_rules, `[[`, character(1), "id")
 
 fires <- function(id, code) {
   id %in% .analyse(strsplit(code, "\n", fixed = TRUE)[[1]])$rule_id
 }
 
-test_that("every rule has a test case", {
-  ids <- vapply(.nitro_rules, `[[`, character(1), "id")
-  expect_setequal(names(cases), ids)
+test_that("every rule has a worked example", {
+  expect_setequal(names(.rule_examples), rule_ids)
+  for (ex in .rule_examples) {
+    expect_named(ex, c("bad", "good"))
+  }
 })
 
-for (id in names(cases)) {
+for (id in rule_ids) {
   local({
-    case <- cases[[id]]
-    test_that(paste(id, "fires on its positive example"), {
-      expect_true(fires(id, case$hit))
-    })
-    test_that(paste(id, "does not fire on its negative example"), {
-      expect_false(fires(id, case$miss))
+    ex <- .rule_examples[[id]]
+    test_that(paste(id, "fires on its bad example and not on its good one"), {
+      expect_true(fires(id, ex[["bad"]]))
+      expect_false(fires(id, ex[["good"]]))
     })
   })
 }
 
-test_that("auto-fix rules rewrite to the expected code", {
-  for (id in names(cases)) {
-    rule <- Filter(function(r) r$id == id, .nitro_rules)[[1]]
-    if (!rule$auto_fix) next
-    expect_false(is.null(cases[[id]]$fixed), label = paste(id, "has an expected fix"))
-    out <- gsub(rule$pattern, rule$fix, cases[[id]]$hit, perl = TRUE)
-    expect_identical(out, cases[[id]]$fixed, label = id)
+test_that("every auto-fix rule rewrites its example as expected", {
+  auto <- rule_ids[vapply(.nitro_rules, `[[`, logical(1), "auto_fix")]
+  expect_setequal(names(expected_fixes), auto)
+  for (id in auto) {
+    rule <- .nitro_rules[[match(id, rule_ids)]]
+    out  <- gsub(rule$pattern, rule$fix, .rule_examples[[id]][["bad"]], perl = TRUE)
+    expect_identical(out, expected_fixes[[id]], label = id)
   }
 })
 
 test_that("rule registry is well formed", {
-  ids <- vapply(.nitro_rules, `[[`, character(1), "id")
-  expect_false(anyDuplicated(ids) > 0)
+  expect_false(anyDuplicated(rule_ids) > 0)
   for (rule in .nitro_rules) {
     expect_true(rule$category %in% .nitro_categories, label = rule$id)
     expect_true(rule$severity %in% .nitro_severities, label = rule$id)
     expect_identical(rule$auto_fix, !is.na(rule$fix), label = rule$id)
+    expect_true(is.logical(rule$in_loop) && length(rule$in_loop) == 1L, label = rule$id)
     expect_true(nzchar(rule$message) && nzchar(rule$detail), label = rule$id)
     expect_silent(grepl(rule$pattern, "x", perl = TRUE))
   }
+})
+
+test_that("patterns that need special handling are matched correctly", {
+  # BASE002/BASE003 keep balanced parentheses in the argument
+  expect_identical(
+    .rewrite("for (j in 1:ncol(m[, -1])) m[, j]",
+             .analyse("for (j in 1:ncol(m[, -1])) m[, j]"))$code,
+    "for (j in seq_len(ncol(m[, -1]))) m[, j]"
+  )
+  # BASE007 ignores T and F inside strings and after $
+  expect_false(fires("BASE007", "y <- c(\"T\", \"F\"); df$T"))
+  # STR001 leaves patterns with regular-expression characters alone
+  expect_false(fires("STR001", "gsub(\"a.\", \"b\", x)"))
+  expect_false(fires("STR001", "gsub(\"a\", \"b\", x, perl = TRUE)"))
+  # DPLYR007 also matches the nested form produced by the native pipe
+  expect_true(fires("DPLYR007", "filter(filter(df, a > 1), b < 2)"))
+  # LOOP011 handles nested calls in the condition
+  expect_true(fires("LOOP011", "ifelse(is.na(mean(x)), TRUE, FALSE)"))
+  expect_false(fires("LOOP011", "ifelse(x > 1, \"yes\", \"no\")"))
+})
+
+test_that("loop rules only fire inside loops", {
+  outside <- .analyse(c("out <- c(out, 1)", "for (i in x) print(i)"))
+  expect_false("ALLOC001" %in% outside$rule_id)
+
+  inside <- .analyse(c("for (i in x) {", "  out <- c(out, i)", "}"))
+  expect_identical(inside$line[inside$rule_id == "ALLOC001"], "2")
+
+  repeat_loop <- .analyse(c("repeat {", "  d <- read.csv(f)", "  break", "}"))
+  expect_true("IO004" %in% repeat_loop$rule_id)
+  expect_identical(.loop_lines("x <- ("), integer(0))
+  expect_identical(.loop_lines(c("x <- 1", "y <- 2")), integer(0))
 })
 
 test_that("auto-fixes give identical results when run", {

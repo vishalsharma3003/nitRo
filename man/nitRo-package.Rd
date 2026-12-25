@@ -6,13 +6,36 @@
 \alias{nitRo-package}
 \title{nitRo: Find and Fix Slow or Unsafe Patterns in R Code}
 \description{
-Analyses R code for common performance problems and unsafe idioms without running it, using a registry of pattern-matching rules that cover base R, vector allocation, loops, 'dplyr', 'data.table', file input and output, string handling, arithmetic and parallel processing. Rules whose rewrite gives identical results, such as replacing apply(m, 1, sum) with rowSums(m), are applied automatically. The original and rewritten code can then be run side by side to check that their results are identical and to compare their speed with 'microbenchmark'.
+Analyses R code for common performance problems and unsafe idioms without running it, using a registry of pattern-matching rules that cover base R, vector allocation, loops, 'dplyr', 'data.table', file input and output, string handling, arithmetic and parallel processing. Code can be checked as an expression, a string, a script, a function, a whole folder, or from an 'RStudio' add-in. Rules whose rewrite gives identical results, such as replacing apply(m, 1, sum) with rowSums(m), are applied automatically. The original and rewritten code can then be run side by side to check that their results are identical and to compare their speed with 'microbenchmark'.
 }
 \details{
-The main function is \code{\link[=nitro]{nitro()}}, which analyses an R expression. Use
-\code{\link[=nitro_file]{nitro_file()}} for a script and \code{\link[=list_rules]{list_rules()}} to see every rule.
+nitRo checks R code against a registry of rules for slow or unsafe
+patterns, rewrites the patterns it can fix without changing the result,
+and can verify and benchmark the rewrite.
+}
+\section{Analysing code}{
 
-Each rule has a severity:
+\describe{
+\item{\code{\link[=nitro]{nitro()}}}{An expression typed directly, like
+\code{microbenchmark()}. Can verify and benchmark the rewrite.}
+\item{\code{\link[=nitro_text]{nitro_text()}}}{Code given as a character string.}
+\item{\code{\link[=nitro_file]{nitro_file()}}}{An R script.}
+\item{\code{\link[=nitro_function]{nitro_function()}}}{A function you have already defined.}
+\item{\code{\link[=nitro_dir]{nitro_dir()}}}{Every R script in a folder or package.}
+\item{\code{\link[=nitro_addin]{nitro_addin()}}}{The code selected in RStudio, from the
+Addins menu.}
+}
+}
+
+\section{Using the results}{
+
+\code{\link[=get_optimised]{get_optimised()}}, \code{\link[=get_findings]{get_findings()}}, \code{\link[=write_optimised]{write_optimised()}},
+\code{\link[=explain_rule]{explain_rule()}} and \code{\link[=list_rules]{list_rules()}}. To benchmark your own alternatives
+with a check that they give the same result, use \code{\link[=compare_code]{compare_code()}}.
+}
+
+\section{Severity levels}{
+
 \describe{
 \item{error_prone}{The pattern can give wrong results or errors in
 some cases, for example \code{1:length(x)} when \code{x} is empty.}
@@ -25,6 +48,7 @@ or the context.}
 Only rules whose rewrite gives identical results are fixed
 automatically; the others are reported with an explanation.
 }
+
 \seealso{
 Useful links:
 \itemize{

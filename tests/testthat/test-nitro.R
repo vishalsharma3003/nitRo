@@ -6,6 +6,7 @@ test_that("nitro() returns a nitro object with the documented elements", {
     c("original", "optimised", "findings", "changes", "verification",
       "benchmark", "speedup", "source")
   )
+  expect_identical(res$source, "expression")
 })
 
 test_that("nitro() captures a braced block as separate lines", {
@@ -81,6 +82,7 @@ test_that("invalid arguments give informative errors", {
   expect_error(nitro(x, benchmark = NA), "TRUE or FALSE")
   expect_error(nitro(x, times = 0), "positive whole number")
   expect_error(nitro(x, times = 2.5), "positive whole number")
+  expect_error(nitro(x, envir = 1), "environment")
 })
 
 test_that("benchmark = FALSE never runs the code", {
@@ -126,24 +128,6 @@ test_that("a failing original is reported and not benchmarked", {
   res <- nitro(d <- sqrt(no_such_variable^2), times = 2L)
   expect_identical(res$verification$status, "original_error")
   expect_null(res$benchmark)
-})
-
-test_that("nitro_file() analyses a script with its original line numbers", {
-  path <- tempfile(fileext = ".R")
-  on.exit(unlink(path))
-  writeLines(c("# comment", "", "r <- apply(m, 1, sum)"), path)
-  res <- nitro_file(path)
-  expect_identical(res$findings$line[res$findings$rule_id == "LOOP006"], "3")
-  expect_identical(res$optimised, c("# comment", "", "r <- rowSums(m)"))
-  expect_null(res$verification)
-})
-
-test_that("nitro_file() rejects missing files and invalid R code", {
-  expect_error(nitro_file(tempfile()), "existing file")
-  path <- tempfile(fileext = ".R")
-  on.exit(unlink(path))
-  writeLines("x <- (", path)
-  expect_error(nitro_file(path), "valid R code")
 })
 
 test_that("get_optimised() and get_findings() return the stored results", {

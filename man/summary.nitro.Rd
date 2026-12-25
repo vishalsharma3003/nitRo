@@ -7,7 +7,8 @@
 \method{summary}{nitro}(object, ...)
 }
 \arguments{
-\item{object}{An object returned by \code{\link[=nitro]{nitro()}} or \code{\link[=nitro_file]{nitro_file()}}.}
+\item{object}{An object returned by \code{\link[=nitro]{nitro()}}, \code{\link[=nitro_text]{nitro_text()}},
+\code{\link[=nitro_file]{nitro_file()}} or \code{\link[=nitro_function]{nitro_function()}}.}
 
 \item{...}{Ignored.}
 }

@@ -4,18 +4,24 @@
 \alias{list_rules}
 \title{List the rules nitRo checks}
 \usage{
-list_rules(category = NULL, severity = NULL)
+list_rules(category = NULL, severity = NULL, details = FALSE)
 }
 \arguments{
 \item{category}{Optional character vector of categories to keep. See
 \code{\link[=nitro]{nitro()}} for the possible values.}
 
 \item{severity}{Optional character vector of severity levels to keep.}
+
+\item{details}{Logical. If \code{TRUE}, add the columns \code{in_loop}, \code{detail},
+\code{example_bad} and \code{example_good}. Default \code{FALSE}.}
 }
 \value{
 A data frame with one row per rule and columns \code{id}, \code{category},
 \code{severity}, \code{auto_fix} (whether nitRo rewrites matches automatically),
-\code{message} and \code{reference}.
+\code{message} and \code{reference}. With \code{details = TRUE} it also has
+\code{in_loop} (whether the rule only fires inside a loop), \code{detail} (the
+full explanation), \code{example_bad} (code that triggers the rule) and
+\code{example_good} (a better way to write it).
 }
 \description{
 List the rules nitRo checks
@@ -23,10 +29,14 @@ List the rules nitRo checks
 \examples{
 rules <- list_rules()
 nrow(rules)
-table(rules$category)
+table(rules$category, rules$severity)
 
 # Rules that rewrite code automatically
-list_rules()[list_rules()$auto_fix, c("id", "message")]
+rules[rules$auto_fix, c("id", "message")]
 
-list_rules(category = "dplyr")
+# Examples for the dplyr rules
+list_rules(category = "dplyr", details = TRUE)[, c("id", "example_bad")]
+}
+\seealso{
+\code{\link[=explain_rule]{explain_rule()}} to print one rule in full.
 }

@@ -14,25 +14,25 @@ nitro(
 )
 }
 \arguments{
-\item{code}{R code to analyse. Pass it unquoted, as you would write it in
-a script; use \code{{ }} for several lines.}
+\item{code}{R code to analyse. Write it unquoted, as in a script; use
+\code{{ }} for several lines.}
 
 \item{categories}{Character vector of rule categories to check, or \code{NULL}
-(default) for all. One or more of \code{"base_safety"}, \code{"allocation"},
+(the default) for all. Any of \code{"base_safety"}, \code{"allocation"},
 \code{"loop_replacement"}, \code{"dplyr"}, \code{"data_table"}, \code{"file_io"},
 \code{"strings"}, \code{"math"} and \code{"parallel"}.}
 
-\item{severities}{Character vector of severity levels to check, or
-\code{NULL} (default) for all. One or more of \code{"error_prone"}, \code{"warning"},
+\item{severities}{Character vector of severity levels to check, or \code{NULL}
+(the default) for all. Any of \code{"error_prone"}, \code{"warning"},
 \code{"suggestion"} and \code{"style"}.}
 
-\item{benchmark}{Logical. If \code{TRUE} (default) and a fix was applied, run
-both versions to verify and time them. Use \code{FALSE} when the code cannot
-or should not be run, for example when it refers to variables that do
-not exist.}
+\item{benchmark}{Logical. If \code{TRUE} (the default) and a fix was applied,
+run both versions to verify and time them. Use \code{FALSE} when the code
+cannot or should not be run, for example because it refers to objects
+that do not exist.}
 
-\item{times}{Number of times each version is run in the benchmark.
-Passed to \code{\link[microbenchmark:microbenchmark]{microbenchmark::microbenchmark()}}.}
+\item{times}{Number of timed runs of each version. Passed to
+\code{\link[microbenchmark:microbenchmark]{microbenchmark::microbenchmark()}}.}
 
 \item{envir}{Environment the code is run in when \code{benchmark = TRUE}.
 Defaults to the environment \code{nitro()} is called from.}
@@ -40,62 +40,65 @@ Defaults to the environment \code{nitro()} is called from.}
 \value{
 An object of class \code{"nitro"}: a list with elements
 \describe{
-\item{original}{Character vector: the normalised input code.}
+\item{original}{Character vector: the code that was analysed.}
 \item{optimised}{Character vector: the code after automatic fixes.
-Identical to \code{original} if no fix applied.}
-\item{findings}{Data frame with one row per rule that matched, with
+The same as \code{original} if no fix applied.}
+\item{findings}{Data frame with one row per rule that matched and
 columns \code{rule_id}, \code{category}, \code{severity}, \code{auto_fix}, \code{line},
 \code{message}, \code{detail} and \code{reference}.}
-\item{changes}{Data frame with one row per line changed by a fix, with
+\item{changes}{Data frame with one row per line changed by a fix and
 columns \code{line}, \code{rule_id}, \code{before} and \code{after}.}
 \item{verification}{\code{NULL} if the code was not run, otherwise a list
 with \code{status} (\code{"identical"}, \code{"different"}, \code{"original_error"} or
 \code{"optimised_error"}) and \code{message}.}
 \item{benchmark}{\code{NULL}, or the \code{microbenchmark} object.}
 \item{speedup}{\code{NULL}, or a list with \code{median_original_ns},
-\code{median_optimised_ns} and \code{speedup} (the ratio of the two medians).}
+\code{median_optimised_ns} and \code{speedup}, the ratio of the two medians.}
+\item{source}{Where the code came from: \code{"expression"}, \code{"text"}, a
+file path, or \code{"function <name>"}.}
 }
-The object prints as a report; see \code{\link[=print.nitro]{print.nitro()}}.
+Printing the object shows a report; see \code{\link[=print.nitro]{print.nitro()}}.
 }
 \description{
 \code{nitro()} takes R code the same way \code{\link[microbenchmark:microbenchmark]{microbenchmark::microbenchmark()}}
-does: write the code directly as the first argument, wrapped in \code{{ }}
-if it spans several lines. The code is matched against the rule registry
-(see \code{\link[=list_rules]{list_rules()}}) without being run. Rules with an automatic fix are
-applied to produce an optimised version of the code. If any fix was
-applied and \code{benchmark = TRUE}, both versions are then run to check that
-they give identical results and to time them.
+does: write the code directly as the first argument, wrapped in \code{{ }} if
+it spans several lines. The code is checked against every rule (see
+\code{\link[=list_rules]{list_rules()}}) without being run. Rules that have an automatic fix are
+applied to produce an optimised version. If at least one fix was applied
+and \code{benchmark = TRUE}, both versions are then run to confirm they give
+identical results and to time them.
 }
 \section{How the code is read}{
 
 The expression is captured with \code{\link[=substitute]{substitute()}} and turned back into text
-with \code{\link[=deparse]{deparse()}}. This means comments are dropped and the code is
-re-formatted in R's standard style. Line numbers in the report refer to
-this normalised code, which is stored in the \code{original} element of the
-result. To analyse a script with its comments and original line numbers,
-use \code{\link[=nitro_file]{nitro_file()}}.
+with \code{\link[=deparse]{deparse()}}. Comments are therefore dropped and the code is
+re-formatted in R's standard layout. Line numbers in the report refer to
+this re-formatted code, which is stored in the \code{original} element of the
+result. To keep comments and your own line numbers, use \code{\link[=nitro_text]{nitro_text()}},
+\code{\link[=nitro_file]{nitro_file()}} or \code{\link[=nitro_function]{nitro_function()}}.
 }
 
 \section{What is run, and where}{
 
-Matching and rewriting never run the code. When \code{benchmark = TRUE} and at
-least one fix was applied, the original and optimised code are each run
-once to verify the result and then \code{times} more times to benchmark them.
-Every run happens in a new environment whose parent is \code{envir}, so the
-code can read your variables but assignments do not change them. Code
-with other side effects (writing files, printing, network access) has
-those effects every time it runs. The random seed is set to the same
-value before each verification run and your own \code{.Random.seed} is
+Finding patterns and rewriting code never runs it. When \code{benchmark = TRUE}
+and at least one fix was applied, the original and optimised code are each
+run once to verify the result, then \code{times} more times each to benchmark
+them. Every run happens in a new environment whose parent is \code{envir}, so
+the code can read your variables but does not change them. Other side
+effects (writing files, printing, network access) happen on every run, so
+use \code{benchmark = FALSE} for such code. The random seed is reset to the same
+value before each verification run, and your own \code{.Random.seed} is
 restored afterwards.
 
-The two versions count as equivalent when the value of the last
-expression and every variable created by the code are \code{\link[=identical]{identical()}}.
-If the optimised code fails or differs, it is not benchmarked and the
+The two versions count as equivalent when the value of the last expression
+and every variable the code creates are \code{\link[=identical]{identical()}}. If the optimised
+code fails or gives a different result, it is not benchmarked and the
 report says so.
 }
 
 \examples{
-# Analysis only
+# 1. Analysis only: the code refers to objects that do not exist,
+#    so it is not run.
 nitro({
   total <- 0
   for (i in 1:length(values)) {
@@ -103,7 +106,7 @@ nitro({
   }
 }, benchmark = FALSE)
 
-# Analysis, rewrite, verification and benchmark
+# 2. Analysis, automatic fixes, verification and benchmark.
 m <- matrix(runif(1e4), nrow = 100)
 res <- nitro({
   row_totals <- apply(m, 1, sum)
@@ -112,10 +115,17 @@ res <- nitro({
 res
 get_optimised(res)
 
-# Only rules that point at likely bugs
+# 3. Only check for patterns that can cause wrong results.
 nitro(if (x == NA) x <- 0, severities = "error_prone", benchmark = FALSE)
 }
 \seealso{
-\code{\link[=nitro_file]{nitro_file()}} to analyse a script, \code{\link[=list_rules]{list_rules()}} for the rule
-registry, \code{\link[=get_optimised]{get_optimised()}} and \code{\link[=get_findings]{get_findings()}} to extract results.
+\code{\link[=get_optimised]{get_optimised()}}, \code{\link[=get_findings]{get_findings()}} and \code{\link[=write_optimised]{write_optimised()}} to
+use the result; \code{\link[=explain_rule]{explain_rule()}} for details of a finding.
+
+Other analysis functions: 
+\code{\link{nitro_dir}()},
+\code{\link{nitro_file}()},
+\code{\link{nitro_function}()},
+\code{\link{nitro_text}()}
 }
+\concept{analysis functions}
