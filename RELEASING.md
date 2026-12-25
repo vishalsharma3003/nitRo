@@ -2,13 +2,15 @@
 
 This file is excluded from the package build (see `.Rbuildignore`).
 
-## 1. Test the development branch
+## 1. Test the package
 
 ```r
-remotes::install_github("vishalsharma3003/nitRo", ref = "dev", build_vignettes = TRUE)
+remotes::install_github("vishalsharma3003/nitRo", build_vignettes = TRUE)
 library(nitRo)
 vignette("nitRo")
 ```
+
+To test unmerged work on the `dev` branch, add `ref = "dev"`.
 
 Every push runs the `R-CMD-check` workflow on macOS, Windows and Ubuntu
 (R release, devel and oldrel-1). Results are under the **Actions** tab of
@@ -16,9 +18,9 @@ the repository.
 
 ## 2. Merge into `main`
 
-Open a pull request from `dev` to `main` and merge it once the checks pass.
-After the merge, `remotes::install_github("vishalsharma3003/nitRo")` installs
-without `ref`.
+`main` is the branch `install_github()` installs by default. Develop on
+`dev`, then open a pull request from `dev` to `main` and merge it once the
+checks pass.
 
 The `pkgdown` workflow then builds the documentation site and pushes it to
 the `gh-pages` branch. To publish it, open **Settings → Pages**, set
@@ -54,13 +56,13 @@ emails the maintainer address in `DESCRIPTION`
 (vishalsharma3003@gmail.com), and you must click the link in that email to
 complete the submission. Reviewers usually reply within a few working days.
 If they ask for changes, make them, increase the version (for example to
-0.1.1), describe the changes in `cran-comments.md` and submit again.
+0.2.1), describe the changes in `cran-comments.md` and submit again.
 
 ## 5. After acceptance
 
 ```sh
-git tag v0.1.0
-git push origin v0.1.0
+git tag v0.2.0
+git push origin v0.2.0
 ```
 
 Then create a GitHub release from the tag, and add the CRAN install line

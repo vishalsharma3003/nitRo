@@ -1,0 +1,63 @@
+---
+title: "Rule reference"
+output:
+  rmarkdown::html_vignette:
+    md_extensions: "-smart"
+vignette: >
+  %\VignetteIndexEntry{Rule reference}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", echo = FALSE)
+library(nitRo)
+rules <- list_rules(details = TRUE)
+```
+
+This page lists every rule nitRo checks, generated from the package itself,
+so it always matches the installed version. There are `r nrow(rules)` rules,
+`r sum(rules$auto_fix)` of which rewrite code automatically.
+
+For each rule you see what it looks for, why, code that triggers it and a
+better way to write it. In R, `explain_rule("<id>")` prints the same
+information, and `list_rules(details = TRUE)` returns it as a data frame.
+
+**Severity**: *error-prone* patterns can give wrong results or errors;
+*warning* patterns are measurably slower than an equivalent; *suggestion*
+means an alternative may be faster depending on the data; *style* is about
+readability or robustness. **Auto-fix**: nitRo rewrites the pattern for
+you, because the rewrite gives identical results. **Inside loops only**: the
+rule fires only on lines inside a `for`, `while` or `repeat` loop.
+
+```{r, results = "asis"}
+titles <- c(
+  base_safety      = "Base R safety",
+  allocation       = "Memory allocation",
+  loop_replacement = "Loops and the apply family",
+  dplyr            = "dplyr",
+  data_table       = "data.table",
+  file_io          = "Reading and writing files",
+  strings          = "Strings",
+  math             = "Arithmetic",
+  parallel         = "Parallel processing"
+)
+severity_label <- c(error_prone = "error-prone", warning = "warning",
+                    suggestion = "suggestion", style = "style")
+for (cat_id in names(titles)) {
+  sub <- rules[rules$category == cat_id, ]
+  cat("\n## ", titles[[cat_id]], "\n\n", sep = "")
+  for (i in seq_len(nrow(sub))) {
+    r <- sub[i, ]
+    flags <- c(severity_label[[r$severity]],
+               if (r$auto_fix) "auto-fix",
+               if (r$in_loop) "inside loops only")
+    cat("### ", r$id, ": ", gsub("([*_`])", "\\\\\\1", r$message), "\n\n", sep = "")
+    cat("*", paste(flags, collapse = ", "), "*\n\n", sep = "")
+    cat(r$detail, "\n\n", sep = "")
+    cat("```r\n# Triggers the rule\n", r$example_bad, "\n\n# Better\n",
+        r$example_good, "\n```\n\n", sep = "")
+    cat("See: ", gsub("([*_])", "\\\\\\1", r$reference), "\n\n", sep = "")
+  }
+}
+```

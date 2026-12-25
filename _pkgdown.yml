@@ -4,18 +4,36 @@ template:
   bootstrap: 5
 
 reference:
-  - title: Analysis
+  - title: Analyse code
     contents:
       - nitro
+      - nitro_text
       - nitro_file
-  - title: Results
+      - nitro_function
+      - nitro_dir
+      - nitro_addin
+  - title: Use the results
     contents:
       - get_optimised
+      - write_optimised
       - print.nitro
       - summary.nitro
+      - print.nitro_dir
+  - title: Compare alternatives
+    contents:
+      - compare_code
+      - print.nitro_comparison
   - title: Rules
     contents:
       - list_rules
+      - explain_rule
   - title: Package
     contents:
       - nitRo-package
+
+articles:
+  - title: Guides
+    navbar: ~
+    contents:
+      - nitRo
+      - rules

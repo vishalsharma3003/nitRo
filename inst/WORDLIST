@@ -1,10 +1,14 @@
+Addins
 CMD
 Codecov
 DuckDB
 Lifecycle
 NDJSON
+Pandoc
 Parquet
 R's
+RStudio
+RStudio's
 Spark
 Vishal
 analyse
@@ -22,6 +26,7 @@ furrr
 fwrite
 github
 https
+ids
 io
 lapply
 lengths
