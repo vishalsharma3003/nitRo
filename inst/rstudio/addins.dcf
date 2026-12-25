@@ -1,0 +1,9 @@
+Name: Analyse code with nitRo
+Description: Report slow or unsafe patterns in the selected code, or in the whole file if nothing is selected. The code is not changed.
+Binding: nitro_addin
+Interactive: false
+
+Name: Apply nitRo fixes
+Description: Replace the selected code, or the whole file if nothing is selected, with the version nitRo optimised automatically.
+Binding: nitro_addin_fix
+Interactive: false

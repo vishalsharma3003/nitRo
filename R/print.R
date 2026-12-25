@@ -3,7 +3,8 @@
 #' Prints the findings, the optimised code with the lines that changed, the
 #' verification result and the benchmark medians.
 #'
-#' @param x An object returned by [nitro()] or [nitro_file()].
+#' @param x An object returned by [nitro()], [nitro_text()], [nitro_file()]
+#'   or [nitro_function()].
 #' @param verbose Logical. If `TRUE`, also print the explanation and a
 #'   reference for each finding. Default `FALSE`.
 #' @param ... Ignored.
@@ -14,7 +15,12 @@
 #' print(res, verbose = TRUE)
 print.nitro <- function(x, verbose = FALSE, ...) {
   f <- x$findings
-  cli::cat_rule(left = "nitRo report")
+  title <- if (is.null(x$source) || x$source %in% c("expression", "text")) {
+    "nitRo report"
+  } else {
+    paste("nitRo report:", x$source)
+  }
+  cli::cat_rule(left = title)
 
   if (nrow(f) == 0L) {
     cli::cat_line(cli::col_green(cli::symbol$tick), " No issues found.")
@@ -45,6 +51,12 @@ print.nitro <- function(x, verbose = FALSE, ...) {
       cli::cat_line(strwrap(f$detail[i], width = width, indent = 4L, exdent = 4L))
       cli::cat_line(cli::col_grey(paste0("    See: ", f$reference[i])))
     }
+  }
+  if (!isTRUE(verbose)) {
+    cli::cat_line()
+    cli::cat_line(cli::col_grey(
+      "print(x, verbose = TRUE) or explain_rule(\"<id>\") explains each finding."
+    ))
   }
 
   if (nrow(x$changes) > 0L) {
@@ -78,7 +90,8 @@ print.nitro <- function(x, verbose = FALSE, ...) {
 
 #' Summarise a nitro analysis
 #'
-#' @param object An object returned by [nitro()] or [nitro_file()].
+#' @param object An object returned by [nitro()], [nitro_text()],
+#'   [nitro_file()] or [nitro_function()].
 #' @param ... Ignored.
 #' @return A named integer vector (returned invisibly) with the number of
 #'   findings per severity level, the number of findings with an automatic

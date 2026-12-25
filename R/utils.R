@@ -32,7 +32,7 @@
 
 .check_nitro <- function(x) {
   if (!inherits(x, "nitro")) {
-    stop("`x` must be an object returned by nitro() or nitro_file().",
+    stop("`x` must be an object returned by nitro(), nitro_text(), nitro_file() or nitro_function().",
          call. = FALSE)
   }
   invisible(TRUE)

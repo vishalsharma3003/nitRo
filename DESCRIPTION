@@ -1,6 +1,6 @@
 Package: nitRo
 Title: Find and Fix Slow or Unsafe Patterns in R Code
-Version: 0.1.0
+Version: 0.2.0
 Authors@R:
     person("Vishal Kumar", "Sharma", , "vishalsharma3003@gmail.com",
            role = c("aut", "cre", "cph"))
@@ -8,11 +8,12 @@ Description: Analyses R code for common performance problems and unsafe
     idioms without running it, using a registry of pattern-matching rules
     that cover base R, vector allocation, loops, 'dplyr', 'data.table',
     file input and output, string handling, arithmetic and parallel
-    processing. Rules whose rewrite gives identical results, such as
-    replacing apply(m, 1, sum) with rowSums(m), are applied automatically.
-    The original and rewritten code can then be run side by side to check
-    that their results are identical and to compare their speed with
-    'microbenchmark'.
+    processing. Code can be checked as an expression, a string, a script,
+    a function, a whole folder, or from an 'RStudio' add-in. Rules whose
+    rewrite gives identical results, such as replacing apply(m, 1, sum)
+    with rowSums(m), are applied automatically. The original and rewritten
+    code can then be run side by side to check that their results are
+    identical and to compare their speed with 'microbenchmark'.
 License: MIT + file LICENSE
 URL: https://github.com/vishalsharma3003/nitRo
 BugReports: https://github.com/vishalsharma3003/nitRo/issues
@@ -21,11 +22,13 @@ Depends:
 Imports:
     cli (>= 3.6.0),
     microbenchmark (>= 1.4.10),
-    stats
+    stats,
+    utils
 Suggests:
     knitr,
     rmarkdown,
-    testthat (>= 3.0.0)
+    rstudioapi,
+    testthat (>= 3.1.7)
 VignetteBuilder: knitr
 Config/testthat/edition: 3
 Encoding: UTF-8
