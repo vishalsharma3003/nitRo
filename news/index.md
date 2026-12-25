@@ -53,6 +53,10 @@
   are inside a `for`, `while` or `repeat` loop. Before, they fired
   whenever the code contained a loop anywhere.
 - `IO004` now covers any file read inside a loop, not only Excel files.
+- Matches that start inside a comment (including roxygen documentation)
+  or a string literal are now ignored, both when reporting and when
+  rewriting. Before, a comment such as `# avoid 1:length(x)` was
+  reported as a finding.
 
 ### Documentation
 

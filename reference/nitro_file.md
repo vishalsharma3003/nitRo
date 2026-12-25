@@ -59,7 +59,7 @@ writeLines(c(
 
 res <- nitro_file(path)
 res
-#> ── nitRo report: /tmp/RtmpozItje/file19ba385665be.R ────────────────────────────
+#> ── nitRo report: /tmp/RtmpypVwUB/file195a4cd32768.R ────────────────────────────
 #> 2 findings: 1 error-prone, 1 warning
 #> 
 #> ✖ BASE006 (line 3): Use inherits(x, "cls") instead of class(x) == "cls"

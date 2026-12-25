@@ -206,9 +206,9 @@ res
 #> ✔ The optimised code produced identical results.
 #> 
 #> ── Benchmark (median of 10 runs each) ──────────────────────────────────────────
-#> original:  741.1 us
-#> optimised: 54.9 us
-#> ratio:     13.49x
+#> original:  732.9 us
+#> optimised: 57.1 us
+#> ratio:     12.84x
 get_optimised(res)
 #> [1] "row_totals <- rowSums(m)" "col_means <- colMeans(m)"
 

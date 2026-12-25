@@ -208,9 +208,9 @@ then times both with <code>microbenchmark</code>.</p>
 <span><span class="co">#&gt; ✔ The optimised code produced identical results.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── Benchmark (median of 20 runs each) ──────────────────────────────────────────</span></span>
-<span><span class="co">#&gt; original:  6.42 ms</span></span>
-<span><span class="co">#&gt; optimised: 1.22 ms</span></span>
-<span><span class="co">#&gt; ratio:     5.24x</span></span></code></pre></div>
+<span><span class="co">#&gt; original:  6.68 ms</span></span>
+<span><span class="co">#&gt; optimised: 1.25 ms</span></span>
+<span><span class="co">#&gt; ratio:     5.35x</span></span></code></pre></div>
 <p>“Identical” means that the value of the last expression and every
 variable the code creates are <code><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical()</a></code> in the two
 versions. The code runs in a new environment each time, so
@@ -231,13 +231,13 @@ your workspace:</p>
 <span><span class="co">#&gt; 1 LOOP006  warning    1     TRUE</span></span>
 <span><span class="co">#&gt; 2 LOOP009  warning    2     TRUE</span></span>
 <span><span class="va">res</span><span class="op">$</span><span class="va">speedup</span><span class="op">$</span><span class="va">speedup</span></span>
-<span><span class="co">#&gt; [1] 5.238561</span></span>
+<span><span class="co">#&gt; [1] 5.351574</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   error_prone       warning    suggestion         style  auto_fixable </span></span>
 <span><span class="co">#&gt;             0             2             0             0             2 </span></span>
 <span><span class="co">#&gt; lines_changed </span></span>
 <span><span class="co">#&gt;             2 </span></span>
-<span><span class="co">#&gt; speedup (median ratio): 5.24</span></span></code></pre></div>
+<span><span class="co">#&gt; speedup (median ratio): 5.35</span></span></code></pre></div>
 <p><code>as.data.frame(res)</code> also returns the findings.</p>
 </div>
 <div class="section level2">
@@ -258,7 +258,7 @@ code. They keep comments, and line numbers refer to your source.</p>
 <span></span>
 <span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nitro_file.html">nitro_file</a></span><span class="op">(</span><span class="va">script</span><span class="op">)</span></span>
 <span><span class="va">res</span></span>
-<span><span class="co">#&gt; ── nitRo report: /tmp/RtmpTTM3B3/file1b663a15dccb.R ────────────────────────────</span></span>
+<span><span class="co">#&gt; ── nitRo report: /tmp/Rtmp97wIYq/file1b067d93d484.R ────────────────────────────</span></span>
 <span><span class="co">#&gt; 4 findings: 2 warnings, 2 suggestions</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ⚠ MATH004 (line 4): Use sum(cond, na.rm = TRUE) instead of length(which(cond)) [fixed]</span></span>
@@ -329,7 +329,7 @@ turned back into a function and checked:</p>
 <span></span>
 <span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nitro_dir.html">nitro_dir</a></span><span class="op">(</span><span class="va">project</span><span class="op">)</span></span>
 <span><span class="va">res</span></span>
-<span><span class="co">#&gt; ── nitRo report for /tmp/RtmpTTM3B3/my-project ─────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── nitRo report for /tmp/Rtmp97wIYq/my-project ─────────────────────────────────</span></span>
 <span><span class="co">#&gt; 2 files analysed, 10 findings (2 with an automatic fix)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     file error_prone warning suggestion style fixable</span></span>
@@ -371,8 +371,8 @@ then times them:</p>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; ── nitRo comparison ────────────────────────────────────────────────────────────</span></span>
 <span><span class="co">#&gt; version     result           median  relative</span></span>
-<span><span class="co">#&gt; loop        baseline       67.06 ms   1082.19</span></span>
-<span><span class="co">#&gt; vectorised  identical       62.0 us      1.00</span></span>
+<span><span class="co">#&gt; loop        baseline       68.75 ms    951.16</span></span>
+<span><span class="co">#&gt; vectorised  identical       72.3 us      1.00</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; relative = median time / fastest median (1.00 is fastest); 20 runs each.</span></span></code></pre></div>
 <p>Variables that only one version creates, such as the loop counter
@@ -425,13 +425,13 @@ Shortcuts</strong>.</p>
 <div class="section level2">
 <h2 id="limitations">Limitations<a class="anchor" aria-label="anchor" href="#limitations"></a>
 </h2>
-<p>Rules are regular expressions applied to the text of the code. They
-can match text inside string literals, and most automatic fixes only
-recognise the simplest form of a pattern, such as
-<code>apply(m, 1, sum)</code> where <code>m</code> is a plain variable
-name. Rules about code inside loops use R’s parser, so they fire only on
-lines inside a loop. Suggestions do not know how large your data is, so
-advice such as using <code>data.table::fread()</code> or running
+<p>Rules are regular expressions applied to the text of the code.
+Matches that start inside a comment or a string literal are ignored, and
+rules about code inside loops use R’s parser, so they fire only on lines
+inside a loop. Most automatic fixes only recognise the simplest form of
+a pattern, such as <code>apply(m, 1, sum)</code> where <code>m</code> is
+a plain variable name. Suggestions do not know how large your data is,
+so advice such as using <code>data.table::fread()</code> or running
 iterations in parallel only pays off for large inputs or slow calls.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

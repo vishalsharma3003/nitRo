@@ -133,9 +133,9 @@ res
 #> ✔ The optimised code produced identical results.
 #> 
 #> ── Benchmark (median of 20 runs each) ──────────────────────────────────────────
-#> original:  6.42 ms
-#> optimised: 1.22 ms
-#> ratio:     5.24x
+#> original:  6.68 ms
+#> optimised: 1.25 ms
+#> ratio:     5.35x
 ```
 
 “Identical” means that the value of the last expression and every
@@ -161,13 +161,13 @@ get_findings(res)[, c("rule_id", "severity", "line", "auto_fix")]
 #> 1 LOOP006  warning    1     TRUE
 #> 2 LOOP009  warning    2     TRUE
 res$speedup$speedup
-#> [1] 5.238561
+#> [1] 5.351574
 summary(res)
 #>   error_prone       warning    suggestion         style  auto_fixable 
 #>             0             2             0             0             2 
 #> lines_changed 
 #>             2 
-#> speedup (median ratio): 5.24
+#> speedup (median ratio): 5.35
 ```
 
 `as.data.frame(res)` also returns the findings.
@@ -196,7 +196,7 @@ writeLines(c(
 
 res <- nitro_file(script)
 res
-#> ── nitRo report: /tmp/RtmpTTM3B3/file1b663a15dccb.R ────────────────────────────
+#> ── nitRo report: /tmp/Rtmp97wIYq/file1b067d93d484.R ────────────────────────────
 #> 4 findings: 2 warnings, 2 suggestions
 #> 
 #> ⚠ MATH004 (line 4): Use sum(cond, na.rm = TRUE) instead of length(which(cond)) [fixed]
@@ -283,7 +283,7 @@ writeLines(c("for (f in files) {", "  d <- rbind(d, read.csv(f))", "}"),
 
 res <- nitro_dir(project)
 res
-#> ── nitRo report for /tmp/RtmpTTM3B3/my-project ─────────────────────────────────
+#> ── nitRo report for /tmp/Rtmp97wIYq/my-project ─────────────────────────────────
 #> 2 files analysed, 10 findings (2 with an automatic fix)
 #> 
 #>     file error_prone warning suggestion style fixable
@@ -328,8 +328,8 @@ compare_code(
 )
 #> ── nitRo comparison ────────────────────────────────────────────────────────────
 #> version     result           median  relative
-#> loop        baseline       67.06 ms   1082.19
-#> vectorised  identical       62.0 us      1.00
+#> loop        baseline       68.75 ms    951.16
+#> vectorised  identical       72.3 us      1.00
 #> 
 #> relative = median time / fastest median (1.00 is fastest); 20 runs each.
 ```
@@ -386,11 +386,11 @@ under **Tools \> Modify Keyboard Shortcuts**.
 
 ## Limitations
 
-Rules are regular expressions applied to the text of the code. They can
-match text inside string literals, and most automatic fixes only
-recognise the simplest form of a pattern, such as `apply(m, 1, sum)`
-where `m` is a plain variable name. Rules about code inside loops use
-R’s parser, so they fire only on lines inside a loop. Suggestions do not
-know how large your data is, so advice such as using
-`data.table::fread()` or running iterations in parallel only pays off
-for large inputs or slow calls.
+Rules are regular expressions applied to the text of the code. Matches
+that start inside a comment or a string literal are ignored, and rules
+about code inside loops use R’s parser, so they fire only on lines
+inside a loop. Most automatic fixes only recognise the simplest form of
+a pattern, such as `apply(m, 1, sum)` where `m` is a plain variable
+name. Suggestions do not know how large your data is, so advice such as
+using `data.table::fread()` or running iterations in parallel only pays
+off for large inputs or slow calls.

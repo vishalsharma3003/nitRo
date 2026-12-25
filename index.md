@@ -266,12 +266,11 @@ them. Side effects such as writing files happen on every run.
 
 ## Limitations
 
-- Rules are regular expressions applied to the text of the code. They
-  can match text inside a string literal, and most automatic fixes only
-  recognise the simplest form of a pattern: `apply(m, 1, sum)` is fixed,
-  but `apply(m[, -1], 1, sum)` is not recognised.
-- Rules for code inside loops use R’s parser to find loop bodies, so
-  they only fire on lines that really are inside a loop.
+- Rules are regular expressions applied to the text of the code. Matches
+  that start inside a comment or a string literal are ignored, and rules
+  about loops use R’s parser to find loop bodies. Most automatic fixes
+  only recognise the simplest form of a pattern: `apply(m, 1, sum)` is
+  fixed, but `apply(m[, -1], 1, sum)` is not recognised.
 - [`nitro()`](https://vishalsharma3003.github.io/nitRo/reference/nitro.md)
   reformats the expression with
   [`deparse()`](https://rdrr.io/r/base/deparse.html), so comments are

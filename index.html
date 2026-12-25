@@ -408,8 +408,7 @@ relative = median time / fastest median (1.00 is fastest); 20 runs each.</code><
 <h2 id="limitations">Limitations<a class="anchor" aria-label="anchor" href="#limitations"></a>
 </h2>
 <ul>
-<li>Rules are regular expressions applied to the text of the code. They can match text inside a string literal, and most automatic fixes only recognise the simplest form of a pattern: <code>apply(m, 1, sum)</code> is fixed, but <code>apply(m[, -1], 1, sum)</code> is not recognised.</li>
-<li>Rules for code inside loops use R’s parser to find loop bodies, so they only fire on lines that really are inside a loop.</li>
+<li>Rules are regular expressions applied to the text of the code. Matches that start inside a comment or a string literal are ignored, and rules about loops use R’s parser to find loop bodies. Most automatic fixes only recognise the simplest form of a pattern: <code>apply(m, 1, sum)</code> is fixed, but <code>apply(m[, -1], 1, sum)</code> is not recognised.</li>
 <li>
 <code><a href="reference/nitro.html">nitro()</a></code> reformats the expression with <code><a href="https://rdrr.io/r/base/deparse.html" class="external-link">deparse()</a></code>, so comments are dropped. Use <code><a href="reference/nitro_text.html">nitro_text()</a></code>, <code><a href="reference/nitro_file.html">nitro_file()</a></code> or <code><a href="reference/nitro_function.html">nitro_function()</a></code> to keep them.</li>
 <li>Suggestions do not know how big your data is. Advice such as using <code>data.table::fread()</code> or parallel processing pays off only for large inputs or slow calls.</li>

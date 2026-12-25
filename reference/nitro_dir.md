@@ -97,7 +97,7 @@ writeLines(c("for (i in 1:length(x)) {", "  out <- c(out, x[i])", "}"),
 
 res <- nitro_dir(project)
 res
-#> ── nitRo report for /tmp/RtmpozItje/nitro-example ──────────────────────────────
+#> ── nitRo report for /tmp/RtmpypVwUB/nitro-example ──────────────────────────────
 #> 2 files analysed, 5 findings (2 with an automatic fix)
 #> 
 #>   file error_prone warning suggestion style fixable

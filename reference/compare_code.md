@@ -90,8 +90,8 @@ compare_code(
 )
 #> ── nitRo comparison ────────────────────────────────────────────────────────────
 #> version     result           median  relative
-#> loop        baseline        7.24 ms    719.05
-#> vectorised  identical       10.1 us      1.00
+#> loop        baseline        7.39 ms    277.12
+#> vectorised  identical       26.7 us      1.00
 #> 
 #> relative = median time / fastest median (1.00 is fastest); 20 runs each.
 

@@ -70,6 +70,7 @@
 <li>Rules about code inside loops (<code>ALLOC001</code> to <code>ALLOC005</code>, <code>IO004</code>, <code>MATH005</code>, <code>MATH006</code>) now use R’s parser and fire only on lines that are inside a <code>for</code>, <code>while</code> or <code>repeat</code> loop. Before, they fired whenever the code contained a loop anywhere.</li>
 <li>
 <code>IO004</code> now covers any file read inside a loop, not only Excel files.</li>
+<li>Matches that start inside a comment (including roxygen documentation) or a string literal are now ignored, both when reporting and when rewriting. Before, a comment such as <code># avoid 1:length(x)</code> was reported as a finding.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="documentation-0-2-0">Documentation<a class="anchor" aria-label="anchor" href="#documentation-0-2-0"></a></h3>
