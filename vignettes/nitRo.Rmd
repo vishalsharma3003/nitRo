@@ -236,10 +236,10 @@ under **Tools > Modify Keyboard Shortcuts**.
 
 ## Limitations
 
-Rules are regular expressions applied to the text of the code. They can
-match text inside string literals, and most automatic fixes only recognise
-the simplest form of a pattern, such as `apply(m, 1, sum)` where `m` is a
-plain variable name. Rules about code inside loops use R's parser, so they
-fire only on lines inside a loop. Suggestions do not know how large your
+Rules are regular expressions applied to the text of the code. Matches that
+start inside a comment or a string literal are ignored, and rules about
+code inside loops use R's parser, so they fire only on lines inside a loop.
+Most automatic fixes only recognise the simplest form of a pattern, such as
+`apply(m, 1, sum)` where `m` is a plain variable name. Suggestions do not know how large your
 data is, so advice such as using `data.table::fread()` or running
 iterations in parallel only pays off for large inputs or slow calls.

@@ -47,20 +47,28 @@
 
 #' Lines on which a rule fires, or NULL if it does not fire
 #'
+#' Only matches that start in code count; matches that start inside a
+#' comment or a string literal are ignored. The same applies to the rule's
+#' `context` and `exclude` patterns.
+#'
 #' @return `NULL` if the rule does not fire, otherwise an integer vector of
-#'   the line numbers it matched (possibly empty for a match that spans
-#'   several lines).
+#'   the line numbers on which a match starts.
 #' @noRd
-.rule_hits <- function(rule, lines, code, loop_lines) {
-  if (!grepl(rule$pattern, code, perl = TRUE)) return(NULL)
-  if (!is.na(rule$context) && !grepl(rule$context, code, perl = TRUE)) return(NULL)
-  if (!is.na(rule$exclude) && grepl(rule$exclude, code, perl = TRUE)) return(NULL)
-  hits <- which(grepl(rule$pattern, lines, perl = TRUE))
-  if (isTRUE(rule$in_loop)) {
-    hits <- intersect(hits, loop_lines)
-    if (length(hits) == 0L) return(NULL)
+.rule_hits <- function(rule, code, ranges, loop_lines) {
+  hits <- .code_matches(code, rule$pattern, ranges)
+  if (nrow(hits) == 0L) return(NULL)
+  if (!is.na(rule$context) && nrow(.code_matches(code, rule$context, ranges)) == 0L) {
+    return(NULL)
   }
-  hits
+  if (!is.na(rule$exclude) && nrow(.code_matches(code, rule$exclude, ranges)) > 0L) {
+    return(NULL)
+  }
+  lines <- sort(unique(.line_of(code, hits[, 1L])))
+  if (isTRUE(rule$in_loop)) {
+    lines <- intersect(lines, loop_lines)
+    if (length(lines) == 0L) return(NULL)
+  }
+  lines
 }
 
 #' Match code against the rule registry
@@ -71,10 +79,11 @@
 #'   severity and then by rule id.
 #' @noRd
 .analyse <- function(lines, categories = NULL, severities = NULL) {
-  code       <- paste(lines, collapse = "\n")
+  code       <- .join_lines(lines)
+  ranges     <- .masked_ranges(code)
   loop_lines <- .loop_lines(lines)
   rules      <- .get_rules(category = categories, severity = severities)
-  hits       <- lapply(rules, .rule_hits, lines = lines, code = code,
+  hits       <- lapply(rules, .rule_hits, code = code, ranges = ranges,
                        loop_lines = loop_lines)
   fired      <- !vapply(hits, is.null, logical(1))
   rules      <- rules[fired]

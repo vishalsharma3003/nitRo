@@ -122,3 +122,39 @@ test_that("auto-fixes give identical results when run", {
     )
   }
 })
+
+test_that("matches inside comments and strings are ignored", {
+  analyse <- function(code) .analyse(strsplit(code, "\n", fixed = TRUE)[[1]])
+  expect_identical(nrow(analyse("x <- \"for (i in 1:length(y))\" # 1:length(z)")), 0L)
+  expect_identical(nrow(analyse("#' @examples\n#' apply(m, 1, sum)")), 0L)
+  expect_identical(nrow(analyse("s <- r\"(1:length(x))\"")), 0L)
+  expect_identical(nrow(analyse("s <- 'it\\'s 1:length(x)'")), 0L)
+
+  # A `#` inside a string does not start a comment
+  expect_true("MATH001" %in% analyse("msg <- \"use #\"; d <- sqrt(v^2)")$rule_id)
+  # A quote inside a comment does not start a string
+  expect_true("BASE001" %in% analyse("# it's\ny <- 1:length(x)")$rule_id)
+  # Backtick names are code, not strings
+  expect_true("MATH001" %in% analyse("`odd # name` <- 1; z <- sqrt(v^2)")$rule_id)
+  # A comment does not satisfy an `exclude` pattern
+  expect_true("DPLYR002" %in% analyse("df %>% group_by(g) %>% mutate(z = 1) # ungroup()")$rule_id)
+})
+
+test_that("rewrites leave comments and strings unchanged", {
+  lines <- c("# avg <- apply(m, 2, mean)",
+             "avg <- apply(m, 2, mean) # was apply(m, 2, mean)",
+             "a <- \"multi", "line 1:length(q)\"", "b <- 1:length(w)")
+  out <- .rewrite(lines, .analyse(lines))
+  expect_identical(out$code, c("# avg <- apply(m, 2, mean)",
+                               "avg <- colMeans(m) # was apply(m, 2, mean)",
+                               "a <- \"multi", "line 1:length(q)\"",
+                               "b <- seq_along(w)"))
+  expect_identical(out$changes$line, c(5L, 2L))
+})
+
+test_that("line helpers handle edge cases", {
+  expect_identical(.split_lines(.join_lines(c("a", "", ""))), c("a", "", ""))
+  expect_identical(.line_of("abc", 2L), 1L)
+  expect_identical(.line_of("a\nb\nc", c(1L, 3L, 5L)), 1:3)
+  expect_identical(nrow(.masked_ranges("x <- 1")), 0L)
+})
